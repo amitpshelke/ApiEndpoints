@@ -1,0 +1,24 @@
+name: publish NSwag package to nuget
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main # Your default release branch
+    paths:
+      - 'src/ApiEndpoints.NSwag/**'
+jobs:
+  publish:
+    name: list on nuget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - uses: actions/setup-dotnet@v1
+        with:
+          dotnet-version: '6.0.x'
+      - name: publish on version change
+        uses: brandedoutcast/publish-nuget@v2
+        with:
+          PROJECT_FILE_PATH: src/Ardalis.ApiEndpoints.NSwag/Ardalis.ApiEndpoints.NSwag.csproj # Relative to repository root
+          TAG_FORMAT: NSwag_v* # Format of the git tag, [*] gets replaced with version
+          INCLUDE_SYMBOLS: true # Pushing symbols along with nuget package to the server
+          NUGET_KEY: ${{secrets.NUGET_API_KEY}} # nuget.org API key
